@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yogesh Kumar Reddy Beeram — Data Analyst · Junior Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+<style>
+  :root{
+    --bg:#060911;
+    --surface:#0E1524;
+    --surface-2:#141C30;
+    --border:#223047;
+    --text:#E8ECF4;
+    --muted:#8894A8;
+    --accent:#22D3EE;
+    --accent-2:#34D399;
+    --accent-dim:rgba(34,211,238,.14);
+    --accent-border:rgba(34,211,238,.35);
+    --max:1120px;
+    --bs-body-bg:var(--bg);
+    --bs-body-color:var(--text);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  html, body{overflow-x:hidden; max-width:100%;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
+  }
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.65;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  h1,h2,h3{font-family:'Space Grotesk', sans-serif; margin:0 0 .4em; letter-spacing:-.01em;}
+  h2{font-size:clamp(1.6rem,3vw,2.3rem); font-weight:600;}
+  h3{font-size:1.05rem; font-weight:600;}
+  p{margin:0 0 1em;}
+  a{color:inherit; text-decoration:none;}
+  li{margin-bottom:.5em; color:var(--muted); font-size:.96rem;}
+  ::selection{background:rgba(34,211,238,.3); color:var(--text);}
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px;}
+
+  .bg-grid{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size:64px 64px; opacity:.14;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+  }
+
+  /* ---------- top status bar + scroll progress ---------- */
+  .status-bar{
+    position:fixed; top:0; left:0; right:0; z-index:70;
+    display:flex; align-items:center; gap:14px; padding:6px 16px;
+    background:var(--bg); border-bottom:1px solid var(--border);
+    font-size:.62rem; letter-spacing:.08em; color:var(--muted);
+  }
+  .status-track{flex:1; height:3px; background:var(--surface-2); border-radius:2px; overflow:hidden;}
+  .status-fill{height:100%; width:0%; background:linear-gradient(90deg, var(--accent), var(--accent-2)); transition:width .1s linear;}
+
+  /* ---------- nav ---------- */
+  .topnav{
+    position:fixed; top:26px; left:0; right:0; z-index:60;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px clamp(20px,5vw,56px);
+    background:rgba(6,9,17,.78); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .brand{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:.95rem; display:flex; align-items:center; gap:8px;}
+  .brand .b{color:var(--accent);}
+  .brand small{font-family:'IBM Plex Mono',monospace; color:var(--muted); font-weight:400; font-size:.7rem;}
+  .stage-nav{display:flex; align-items:center; gap:22px; flex-wrap:wrap;}
+  .stage-nav a{
+    font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:var(--muted);
+    transition:color .2s; white-space:nowrap;
+  }
+  .stage-nav a b{color:var(--accent); font-weight:500;}
+  .stage-nav a:hover, .stage-nav a.active{color:var(--text);}
+  .stage-nav a.active b{color:var(--accent-2);}
+  .nav-icons{display:flex; align-items:center; gap:12px; margin-left:6px;}
+  .nav-icon{display:flex; color:var(--muted); transition:color .2s;}
+  .nav-icon:hover{color:var(--accent);}
+  @media (max-width:900px){ .stage-nav a:not(.nav-icons){display:none;} .nav-icons{display:flex;} }
+
+  main{position:relative; z-index:1; padding-top:66px;}
+  .section{max-width:var(--max); margin:0 auto; padding:100px clamp(20px,5vw,40px) 20px; position:relative;}
+  .stage-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;}
+  .eyebrow{color:var(--accent); font-size:.78rem; letter-spacing:.1em; text-transform:uppercase;}
+  .stage-status{font-family:'IBM Plex Mono',monospace; font-size:.7rem; color:var(--accent-2);}
+  .stage-rule{height:1px; background:var(--border); margin:10px 0 26px;}
+
+  .reveal{opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.visible{opacity:1; transform:translateY(0);}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative; min-height:100svh; display:flex; align-items:center; padding:110px clamp(20px,5vw,40px) 60px; overflow:hidden;}
+  .hero-canvas{position:absolute; inset:0; width:100%; height:100%; opacity:.6;}
+  .firefly{position:absolute; width:4px; height:4px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px 3px var(--accent); opacity:0; animation:firefly-float linear infinite; pointer-events:none;}
+  @keyframes firefly-float{
+    0%{opacity:0; transform:translate(0,0);}
+    12%{opacity:.9;}
+    50%{opacity:.35; transform:translate(18px,-70px);}
+    88%{opacity:.7;}
+    100%{opacity:0; transform:translate(-14px,-140px);}
+  }
+  .hero-inner{position:relative; z-index:2; max-width:var(--max); margin:0 auto; width:100%;}
+  .status-line{display:flex; align-items:center; gap:8px; margin-bottom:24px; font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--accent-2);}
+  .status-dot{width:8px; height:8px; border-radius:50%; background:var(--accent-2); box-shadow:0 0 8px 2px rgba(52,211,153,.6); animation:pulse-dot 2s ease-in-out infinite;}
+  @keyframes pulse-dot{0%,100%{opacity:1;} 50%{opacity:.4;}}
+  .hero-name{font-size:clamp(2.4rem,6vw,4.4rem); font-weight:700; line-height:1.05; margin-bottom:20px;}
+  .hero-name .accent-line{color:var(--accent);}
+  .hero-role{font-size:clamp(1.1rem,2.2vw,1.4rem); color:var(--accent); margin-bottom:18px; font-family:'IBM Plex Mono',monospace;}
+  .hero-role .prefix{color:var(--muted);}
+  .cursor{animation:blink 1s step-start infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  .hero-meta{color:var(--muted); font-size:.92rem; margin-bottom:32px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;}
+  .hero-meta .sep{color:var(--border);}
+  .hero-meta .dot-live{width:7px;height:7px;border-radius:50%; background:var(--accent-2); display:inline-block; box-shadow:0 0 6px 2px rgba(52,211,153,.5);}
+  .hero-cta{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+  .btn-yk{
+    display:inline-flex; align-items:center; gap:8px; font-size:.92rem; font-weight:500;
+    padding:13px 24px; border-radius:8px; transition:transform .2s ease, background .2s ease, border-color .2s ease;
+  }
+  .btn-yk:hover{transform:translateY(-2px);}
+  .btn-primary-yk{background:var(--accent); color:#04222a;}
+  .btn-primary-yk:hover{background:#5fe4f7;}
+  .icon-btn{
+    width:46px; height:46px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    background:var(--surface); border:1px solid var(--border); color:var(--text);
+    transition:border-color .2s, color .2s, transform .2s;
+  }
+  .icon-btn:hover{border-color:var(--accent); color:var(--accent); transform:translateY(-2px);}
+  .hero-stats{display:grid; grid-template-columns:repeat(2,1fr); gap:16px; max-width:460px;}
+  @media (max-width:991px){ .hero-stats{margin-top:12px;} }
+  .hero-stat{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 16px;}
+  .hero-stat .num{font-family:'IBM Plex Mono',monospace; font-size:clamp(1.3rem,2.6vw,1.7rem); color:var(--accent); font-weight:500;}
+  .hero-stat .lbl{color:var(--muted); font-size:.78rem; margin-top:2px;}
+  .scroll-cue{position:absolute; left:50%; bottom:26px; transform:translateX(-50%); text-align:center; color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:.7rem; z-index:2;}
+  .scroll-cue svg{display:block; margin:6px auto 0; animation:bob 1.8s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);} 50%{transform:translateY(6px);}}
+
+  /* ---------- about / ingest ---------- */
+  .wireframe-box{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px;
+    display:flex; align-items:center; justify-content:center; position:relative; min-height:280px;
+  }
+  .wireframe-box svg{width:70%; max-width:220px; animation:spin-slow 16s linear infinite;}
+  @keyframes spin-slow{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+  .wireframe-tag{
+    position:absolute; left:16px; bottom:16px; background:var(--bg); border:1px solid var(--border);
+    border-radius:6px; padding:5px 10px; font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:var(--accent);
+  }
+  .info-card{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; display:flex; gap:12px; align-items:flex-start; height:100%;}
+  .info-card svg{color:var(--accent); flex:none; margin-top:2px;}
+  .info-card .k{font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-family:'IBM Plex Mono',monospace;}
+  .info-card .v{font-weight:600; font-size:.92rem; margin-top:2px;}
+  .toolkit-label{font-family:'IBM Plex Mono',monospace; font-size:.72rem; letter-spacing:.1em; color:var(--muted); text-transform:uppercase; margin:28px 0 12px;}
+  .tag{
+    font-family:'IBM Plex Mono',monospace; font-size:.76rem; padding:6px 12px; border-radius:6px;
+    background:var(--accent-dim); color:var(--accent); border:1px solid var(--accent-border); display:inline-block;
+  }
+  .tags{display:flex; flex-wrap:wrap; gap:8px;}
+
+  /* ---------- validate / timeline ---------- */
+  .timeline{position:relative; padding-left:26px;}
+  .timeline::before{content:""; position:absolute; left:6px; top:8px; bottom:8px; width:2px; background:var(--border);}
+  .timeline-item{position:relative; margin-bottom:22px;}
+  .timeline-item::before{
+    content:""; position:absolute; left:-26px; top:22px; width:12px; height:12px; border-radius:50%;
+    background:var(--bg); border:2px solid var(--accent); box-shadow:0 0 0 4px var(--accent-dim);
+  }
+  .card-yk{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px 26px; transition:border-color .25s, transform .25s;}
+  .card-yk:hover{border-color:var(--accent-border); transform:translateY(-2px);}
+  .pill{font-family:'IBM Plex Mono',monospace; font-size:.68rem; padding:3px 10px; border-radius:14px; background:var(--accent-dim); color:var(--accent); border:1px solid var(--accent-border); text-transform:uppercase; letter-spacing:.05em;}
+  .card-meta-row{display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap;}
+  .card-meta-row .date{font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--muted); display:flex; align-items:center; gap:6px;}
+
+  /* ---------- transform / experience ---------- */
+  .exp-head-row{display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;}
+  .exp-org{color:var(--accent); font-size:.92rem; font-weight:500;}
+  .exp-meta{text-align:right; font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--muted); display:flex; flex-direction:column; gap:4px; align-items:flex-end;}
+  .code-tag{font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:2px 8px; border-radius:5px; margin-right:8px;}
+  .code-tag.feat{background:rgba(34,211,238,.16); color:var(--accent);}
+  .code-tag.fix{background:rgba(52,211,153,.16); color:var(--accent-2);}
+  .exp-bullet{display:flex; gap:4px; align-items:flex-start; margin-bottom:12px;}
+  .exp-bullet p{margin:0; color:var(--muted); font-size:.94rem;}
+
+  /* ---------- annotate / skills ---------- */
+  .skill-card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px 22px 18px; height:100%; transition:border-color .25s;}
+  .skill-card:hover{border-color:var(--accent-border);}
+  .skill-card-head{display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+  .skill-icon{width:34px; height:34px; border-radius:8px; background:var(--accent-dim); color:var(--accent); display:flex; align-items:center; justify-content:center; flex:none;}
+  .skill-count{margin-top:16px; padding-top:12px; border-top:1px solid var(--border); font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:var(--muted);}
+
+  /* ---------- store / projects ---------- */
+  .project-card{background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:26px 26px 22px; height:100%; display:flex; flex-direction:column; position:relative; transition:border-color .25s, transform .25s;}
+  .project-card:hover{border-color:var(--accent-border); transform:translateY(-3px);}
+  .project-top{display:flex; justify-content:space-between; gap:14px; align-items:flex-start; margin-bottom:6px;}
+  .project-type{font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted);}
+  .metric-box{background:var(--accent-dim); border:1px solid var(--accent-border); border-radius:10px; padding:8px 14px; text-align:center; flex:none;}
+  .metric-box .n{font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--accent); font-size:1rem; white-space:nowrap;}
+  .metric-box .l{font-size:.62rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;}
+  .kw-list{display:flex; flex-wrap:wrap; gap:6px 18px; margin:12px 0;}
+  .kw-list span{font-family:'IBM Plex Mono',monospace; font-size:.76rem; color:var(--accent-2);}
+  .kw-list span::before{content:"› "; color:var(--muted);}
+  .lang-dots{display:flex; gap:5px; margin-top:auto; padding-top:14px;}
+  .lang-dots span{width:8px; height:8px; border-radius:50%; display:inline-block;}
+  .tech-line{font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:var(--muted); margin-top:8px; padding-bottom:14px; border-bottom:1px solid var(--border);}
+  .repo-link{display:flex; align-items:center; gap:8px; margin-top:14px; font-size:.85rem; color:var(--muted); transition:color .2s;}
+  .repo-link:hover{color:var(--accent);}
+
+  /* ---------- evaluate / contact ---------- */
+  .term-window{background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; height:100%;}
+  .term-titlebar{display:flex; align-items:center; gap:8px; padding:12px 16px; background:var(--surface-2); border-bottom:1px solid var(--border);}
+  .term-dot{width:11px; height:11px; border-radius:50%;}
+  .term-titlebar span.fname{margin-left:8px; font-family:'IBM Plex Mono',monospace; font-size:.76rem; color:var(--muted);}
+  .term-body{padding:24px 26px;}
+  .term-echo{font-family:'IBM Plex Mono',monospace; font-size:.88rem; color:var(--accent-2); margin-bottom:22px;}
+  .term-row{display:flex; gap:12px; align-items:flex-start; margin-bottom:20px;}
+  .term-row svg{color:var(--accent); margin-top:3px; flex:none;}
+  .term-row .k{font-family:'IBM Plex Mono',monospace; font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);}
+  .term-row .v{font-weight:500; word-break:break-word;}
+  .term-footer{font-family:'IBM Plex Mono',monospace; font-size:.76rem; color:var(--accent-2); border-top:1px solid var(--border); padding-top:16px; margin-top:6px; line-height:2;}
+  .term-footer .k2{color:var(--muted);}
+  .form-label{font-family:'IBM Plex Mono',monospace; font-size:.74rem; color:var(--accent); margin-bottom:6px; display:block;}
+  .form-label b{color:var(--muted); font-weight:400;}
+  .form-input{
+    width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; color:var(--text);
+    padding:12px 14px; font-family:'IBM Plex Mono',monospace; font-size:.86rem; margin-bottom:18px;
+  }
+  textarea.form-input{resize:vertical; min-height:110px;}
+  .form-input:focus{outline:none; border-color:var(--accent);}
+  .send-btn{
+    width:100%; background:var(--accent); color:#04222a; border:none; border-radius:8px; padding:14px;
+    font-weight:600; font-size:.92rem; display:flex; align-items:center; justify-content:center; gap:8px;
+    cursor:pointer; transition:background .2s, transform .2s;
+  }
+  .send-btn:hover{background:#5fe4f7; transform:translateY(-1px);}
+
+  .to-top{
+    position:fixed; right:22px; bottom:22px; z-index:45; width:44px; height:44px; border-radius:50%;
+    background:var(--surface); border:1px solid var(--border); color:var(--text); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transform:translateY(10px);
+    transition:opacity .25s ease, transform .25s ease, border-color .25s ease, color .25s ease;
+  }
+  .to-top.visible{opacity:1; pointer-events:auto; transform:translateY(0);}
+  .to-top:hover{border-color:var(--accent); color:var(--accent);}
+
+  footer{text-align:center; padding:36px 20px 44px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); position:relative; z-index:1;}
+</style>
+</head>
+<body>
+
+<div class="bg-grid" aria-hidden="true"></div>
+
+<div class="status-bar">
+  <span>DATA_PROCESSING_STATUS:</span>
+  <span class="status-track"><span class="status-fill" id="statusFill"></span></span>
+</div>
+
+<nav class="topnav">
+  <a href="#hero" class="brand">YKR<span class="b">B</span></a>
+  <div class="stage-nav">
+    <a href="#ingest" data-stage="ingest"><b>01.</b> Ingest</a>
+    <a href="#validate" data-stage="validate"><b>02.</b> Validate</a>
+    <a href="#transform" data-stage="transform"><b>03.</b> Transform</a>
+    <a href="#annotate" data-stage="annotate"><b>04.</b> Annotate</a>
+    <a href="#store" data-stage="store"><b>05.</b> Store</a>
+    <a href="#evaluate" data-stage="evaluate"><b>06.</b> Evaluate</a>
+    <span class="nav-icons">
+      <a class="nav-icon" href="https://linkedin.com/in/yogesh-kumar-reddy-beeram" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4V8h4v1.5A5 5 0 0 1 16 8z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+      </a>
+      <a class="nav-icon" href="https://github.com/yogi-112" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+      </a>
+    </span>
+  </div>
+</nav>
+
+<main>
+
+  <section id="hero" class="hero">
+    <canvas id="net" class="hero-canvas"></canvas>
+    <div class="hero-inner">
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-7">
+          <div class="status-line"><span class="status-dot"></span> SYSTEM_INITIALIZED — READY FOR DEPLOYMENT</div>
+          <h1 class="hero-name">Yogesh Kumar<br><span class="accent-line">Reddy Beeram</span></h1>
+          <p class="hero-role"><span class="prefix">&gt;</span> <span id="role-text">Data Analyst</span><span class="cursor">_</span></p>
+          <p class="hero-meta">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            Berlin, Germany <span class="sep">|</span> MSc Data Science &amp; AI <span class="sep">|</span>
+            <span class="dot-live"></span> Available Immediately
+          </p>
+          <div class="hero-cta">
+            <a href="#evaluate" class="btn-yk btn-primary-yk">Initialize Contact</a>
+            <a class="icon-btn" href="https://linkedin.com/in/yogesh-kumar-reddy-beeram" target="_blank" rel="noopener" aria-label="LinkedIn">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4V8h4v1.5A5 5 0 0 1 16 8z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+            <a class="icon-btn" href="https://github.com/yogi-112" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            </a>
+            <a class="icon-btn" href="mailto:beeramyogeshkumarreddy@gmail.com" aria-label="Email">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="hero-stats">
+            <div class="hero-stat"><div class="num mono" data-target="6" data-suffix="+">0</div><div class="lbl">ML Projects</div></div>
+            <div class="hero-stat"><div class="num mono" data-target="98.6" data-decimals="1" data-suffix="%">0</div><div class="lbl">Best Accuracy</div></div>
+            <div class="hero-stat"><div class="num mono" data-target="5">0</div><div class="lbl">Business Domains</div></div>
+            <div class="hero-stat"><div class="num mono" data-target="20" data-suffix="+">0</div><div class="lbl">Tech Tools</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-cue">
+      scroll_to_explore
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </div>
+  </section>
+
+  <section id="ingest" class="section">
+    <div class="stage-head">
+      <p class="eyebrow mono">01 · INGEST — RAW MATERIAL</p>
+      <span class="stage-status">status: Online</span>
+    </div>
+    <div class="stage-rule"></div>
+    <h2>About Me</h2>
+    <div class="row g-4 align-items-start mt-1">
+      <div class="col-lg-5">
+        <div class="wireframe-box reveal">
+          <svg viewBox="0 0 200 200" fill="none" stroke="#22D3EE" stroke-width="1">
+            <polygon points="100,10 180,60 180,140 100,190 20,140 20,60" opacity=".6"/>
+            <polygon points="100,10 100,190" opacity=".4"/>
+            <polygon points="20,60 180,140" opacity=".4"/>
+            <polygon points="180,60 20,140" opacity=".4"/>
+            <polygon points="100,10 20,60 180,60" opacity=".5"/>
+            <polygon points="100,190 20,140 180,140" opacity=".5"/>
+            <circle cx="100" cy="10" r="3" fill="#22D3EE"/>
+            <circle cx="180" cy="60" r="3" fill="#22D3EE"/>
+            <circle cx="180" cy="140" r="3" fill="#22D3EE"/>
+            <circle cx="100" cy="190" r="3" fill="#22D3EE"/>
+            <circle cx="20" cy="140" r="3" fill="#22D3EE"/>
+            <circle cx="20" cy="60" r="3" fill="#22D3EE"/>
+          </svg>
+          <span class="wireframe-tag">location: Berlin, DE</span>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <p class="reveal" style="color:var(--muted); font-size:1.02rem;">
+          Master's student in Data Science, AI and Digital Business at GISMA University of Applied Sciences in
+          Berlin, working toward a career as a Data Analyst and Junior Data Scientist. Engineering background
+          trained in breaking problems down methodically, built into a practical end-to-end data skill set:
+          cleaning and validating data, engineering features, comparing models, and translating results into
+          decisions non-technical stakeholders can act on.
+        </p>
+        <div class="row g-3 reveal">
+          <div class="col-sm-6">
+            <div class="info-card">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>
+              <div><div class="k">Education</div><div class="v">MSc Data Science &amp; AI</div></div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="info-card">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8V5a2 2 0 0 1 4 0M8 5a2 2 0 0 1 4 0"/></svg>
+              <div><div class="k">Seeking</div><div class="v">Working Student / Full-Time</div></div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="info-card">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg>
+              <div><div class="k">Languages</div><div class="v">English (Fluent), German (B1)</div></div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="info-card">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              <div><div class="k">Available</div><div class="v">Immediate</div></div>
+            </div>
+          </div>
+        </div>
+        <p class="toolkit-label reveal">Core Toolkit</p>
+        <div class="tags reveal">
+          <span class="tag">Python</span><span class="tag">SQL</span><span class="tag">Pandas</span>
+          <span class="tag">NumPy</span><span class="tag">Scikit-learn</span><span class="tag">TensorFlow</span>
+          <span class="tag">Keras</span><span class="tag">Matplotlib</span><span class="tag">Seaborn</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="validate" class="section">
+    <div class="stage-head">
+      <p class="eyebrow mono">02 · VALIDATE — CREDENTIALS ON RECORD</p>
+      <span class="stage-status">status: Verified</span>
+    </div>
+    <div class="stage-rule"></div>
+    <h2>Education</h2>
+    <div class="timeline mt-4">
+      <div class="timeline-item reveal">
+        <div class="card-yk">
+          <div class="card-meta-row">
+            <span class="pill">In_Progress</span>
+            <span class="date">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              Jun 2025 – Dec 2026 (expected)
+            </span>
+          </div>
+          <h3>MSc, Data Science, AI and Digital Business</h3>
+          <p style="color:var(--muted); font-size:.9rem; margin-bottom:14px;">GISMA University of Applied Sciences · Potsdam, Germany</p>
+          <div class="tags"><span class="tag">Data Science</span><span class="tag">Artificial Intelligence</span><span class="tag">Digital Business</span><span class="tag">Machine Learning</span></div>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="card-yk">
+          <div class="card-meta-row">
+            <span class="pill">Completed</span>
+            <span class="date">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              Oct 2020 – May 2024
+            </span>
+          </div>
+          <h3>B.Tech, Electronics &amp; Communication Engineering</h3>
+          <p style="color:var(--muted); font-size:.9rem; margin-bottom:14px;">Institute of Aeronautical Engineering · India</p>
+          <div class="tags"><span class="tag">Signal Processing</span><span class="tag">Embedded Systems</span><span class="tag">Python</span><span class="tag">Problem Solving</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="transform" class="section">
+    <div class="stage-head">
+      <p class="eyebrow mono">03 · TRANSFORM — HANDS-ON WORK</p>
+      <span class="stage-status">status: Deployed</span>
+    </div>
+    <div class="stage-rule"></div>
+    <h2>Experience</h2>
+    <div class="card-yk reveal mt-4">
+      <div class="exp-head-row">
+        <div><h3>Python Developer</h3><p class="exp-org">CodeClause</p></div>
+        <div class="exp-meta">
+          <span>📍 Bengaluru, India</span>
+          <span>📅 Jan 2023 – Apr 2023</span>
+          <span class="pill">4 months</span>
+        </div>
+      </div>
+      <div class="exp-bullet"><span class="code-tag feat">feat:</span><p>Designed and shipped three production-ready Python desktop applications — a music player, a notepad, and a mail-automation tool — applying modular architecture and event-driven UI logic across all deliverables.</p></div>
+      <div class="exp-bullet"><span class="code-tag fix">fix:</span><p>Worked structured test-and-refine cycles with senior developers, debugging features against real user feedback and cutting defect-resolution time through systematic root-cause analysis.</p></div>
+    </div>
+  </section>
+
+  <section id="annotate" class="section">
+    <div class="stage-head">
+      <p class="eyebrow mono">04 · ANNOTATE — LABELED COMPETENCIES</p>
+      <span class="stage-status">status: Catalogued</span>
+    </div>
+    <div class="stage-rule"></div>
+    <h2>Technical Skills</h2>
+    <div class="row g-3 mt-2">
+      <div class="col-md-4">
+        <div class="skill-card reveal">
+          <div class="skill-card-head">
+            <span class="skill-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg></span>
+            <h3 style="margin:0;">Programming &amp; Analysis</h3>
+          </div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">SQL</span><span class="tag">Pandas</span><span class="tag">NumPy</span><span class="tag">Java</span><span class="tag">Power BI</span></div>
+          <div class="skill-count">6 skills indexed</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="skill-card reveal">
+          <div class="skill-card-head">
+            <span class="skill-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 1 1-4.96.44A2.5 2.5 0 0 1 5 17.5v-10A2.5 2.5 0 0 1 7 4.5 2.5 2.5 0 0 1 9.5 2zM14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 1 0 4.96.44A2.5 2.5 0 0 0 19 17.5v-10A2.5 2.5 0 0 0 17 4.5 2.5 2.5 0 0 0 14.5 2z"/></svg></span>
+            <h3 style="margin:0;">Machine Learning</h3>
+          </div>
+          <div class="tags"><span class="tag">Scikit-learn</span><span class="tag">Regression</span><span class="tag">Classification</span><span class="tag">Feature Engineering</span><span class="tag">GridSearchCV</span><span class="tag">PCA</span><span class="tag">Isolation Forest</span></div>
+          <div class="skill-count">7 skills indexed</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="skill-card reveal">
+          <div class="skill-card-head">
+            <span class="skill-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            <h3 style="margin:0;">NLP &amp; Deep Learning</h3>
+          </div>
+          <div class="tags"><span class="tag">TF-IDF</span><span class="tag">Text Classification</span><span class="tag">TensorFlow</span><span class="tag">Keras</span><span class="tag">CNNs</span><span class="tag">MobileNetV2</span><span class="tag">Transfer Learning</span><span class="tag">Neural Networks</span><span class="tag">Prompt Engineering</span></div>
+          <div class="skill-count">9 skills indexed</div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="skill-card reveal">
+          <div class="skill-card-head">
+            <span class="skill-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 15l4-6 4 3 4-7"/></svg></span>
+            <h3 style="margin:0;">Visualization</h3>
+          </div>
+          <div class="tags"><span class="tag">Matplotlib</span><span class="tag">Seaborn</span><span class="tag">Confusion Matrices</span><span class="tag">ROC-AUC</span><span class="tag">Learning-curve Analysis</span></div>
+          <div class="skill-count">5 skills indexed</div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="skill-card reveal">
+          <div class="skill-card-head">
+            <span class="skill-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg></span>
+            <h3 style="margin:0;">Data Engineering &amp; Tools</h3>
+          </div>
+          <div class="tags"><span class="tag">ETL</span><span class="tag">SQLite</span><span class="tag">SQLAlchemy</span><span class="tag">Parquet</span><span class="tag">PyArrow</span><span class="tag">YAML</span><span class="tag">Pytest</span><span class="tag">Git/GitHub</span><span class="tag">Google Cloud Vertex AI</span><span class="tag">Microsoft Azure</span></div>
+          <div class="skill-count">10 skills indexed</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="store" class="section">
+    <div class="stage-head">
+      <p class="eyebrow mono">05 · STORE — REUSABLE, HIGH-VALUE OUTPUTS</p>
+      <span class="stage-status">status: Indexed</span>
+    </div>
+    <div class="stage-rule"></div>
+    <h2>Projects</h2>
+    <div class="row g-3 mt-2">
+
+      <div class="col-md-6">
+        <div class="project-card reveal">
+          <div class="project-top">
+            <div><span class="project-type">Independent Project · 2025</span><h3 class="mt-1">Enterprise Data Pipeline for Business AI</h3></div>
+            <div class="metric-box"><div class="n">5</div><div class="l">Domains</div></div>
+          </div>
+          <p style="color:var(--muted); font-size:.92rem;">End-to-end Python pipeline across 5 business domains (customers, products, orders, invoices, support tickets) and 6 stages: ingestion, validation, transformation, annotation, feature storage, evaluation.</p>
+          <div class="kw-list"><span>PCA-based embeddings</span><span>Isolation Forest anomaly detection</span><span>Rule-based churn scoring</span><span>Airflow-style DAG</span></div>
+          <div class="lang-dots"><span style="background:var(--accent)"></span><span style="background:var(--accent-2)"></span><span style="background:var(--accent)"></span><span style="background:var(--border)"></span></div>
+          <div class="tech-line">Python · Pandas · NumPy · Scikit-learn · SQLite · SQLAlchemy · PyArrow · YAML · Pytest</div>
+          <a class="repo-link" href="https://github.com/yogi-112/Enterprise-Data-Pipeline-for-Business-AI" target="_blank" rel="noopener">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            View Repository
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="project-card reveal">
+          <div class="project-top">
+            <div><span class="project-type">GISMA Academic Project · 2025–26</span><h3 class="mt-1">Cruise Price Prediction</h3></div>
+            <div class="metric-box"><div class="n">0.899</div><div class="l">R² Score</div></div>
+          </div>
+          <p style="color:var(--muted); font-size:.92rem;">Regression model on 3,923 cruise-booking records. Benchmarked KNN, Decision Tree, and Linear Regression with GridSearchCV tuning.</p>
+          <div class="kw-list"><span>R² = 0.899</span><span>MAE 850.15</span><span>RMSE 1,183.04</span><span>GridSearchCV tuning</span></div>
+          <div class="lang-dots"><span style="background:var(--accent)"></span><span style="background:var(--accent-2)"></span><span style="background:var(--border)"></span></div>
+          <div class="tech-line">Python · Scikit-learn · GridSearchCV · Feature Engineering</div>
+          <a class="repo-link" href="https://github.com/yogi-112/Masters-Technical-assignment" target="_blank" rel="noopener">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            View Repository
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="project-card reveal">
+          <div class="project-top">
+            <div><span class="project-type">GISMA Academic NLP Project · 2025–26</span><h3 class="mt-1">Customer Review Sentiment Classification</h3></div>
+            <div class="metric-box"><div class="n">82%</div><div class="l">Accuracy</div></div>
+          </div>
+          <p style="color:var(--muted); font-size:.92rem;">Cleaned 2,249 usable reviews (from 2,292 raw). Class-weighted Logistic Regression + TF-IDF; benchmarked against Naive Bayes and KNN.</p>
+          <div class="kw-list"><span>82% accuracy</span><span>F1 ≈ 0.82</span><span>TF-IDF vectorization</span><span>Class-weighted models</span></div>
+          <div class="lang-dots"><span style="background:var(--accent)"></span><span style="background:var(--accent-2)"></span><span style="background:var(--accent)"></span><span style="background:var(--border)"></span><span style="background:var(--border)"></span></div>
+          <div class="tech-line">Python · NLP · TF-IDF · Logistic Regression · Naive Bayes</div>
+          <a class="repo-link" href="https://github.com/yogi-112/Masters-Technical-assignment" target="_blank" rel="noopener">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            View Repository
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="project-card reveal">
+          <div class="project-top">
+            <div><span class="project-type">GISMA Academic Project · 2025–26</span><h3 class="mt-1">Swiggy Restaurant Business Analytics</h3></div>
+            <div class="metric-box"><div class="n">8.6K</div><div class="l">Records</div></div>
+          </div>
+          <p style="color:var(--muted); font-size:.92rem;">Analyzed 8,680 restaurant records across 10 variables (city, cuisine, price, rating, delivery time). Chennai had the highest average rating; delivery times concentrated around 45–55 minutes.</p>
+          <div class="kw-list"><span>8,680 records</span><span>10 variables</span><span>City-specific promotions</span><span>Delivery-performance fixes</span></div>
+          <div class="lang-dots"><span style="background:var(--accent)"></span><span style="background:var(--accent-2)"></span><span style="background:var(--border)"></span></div>
+          <div class="tech-line">Pandas · EDA · Matplotlib · Seaborn</div>
+          <a class="repo-link" href="https://github.com/yogi-112/Masters-Technical-assignment" target="_blank" rel="noopener">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            View Repository
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="project-card reveal">
+          <div class="project-top">
+            <div><span class="project-type">GISMA Academic CV Project · 2025–26</span><h3 class="mt-1">Plant Disease Classification</h3></div>
+            <div class="metric-box"><div class="n">98.6%</div><div class="l">Accuracy</div></div>
+          </div>
+          <p style="color:var(--muted); font-size:.92rem;">Five-class image classifier on 39,997 labelled images using pretrained MobileNetV2. Stratified splits, augmentation, early stopping, upper-layer fine-tuning. Exported to TensorFlow Lite.</p>
+          <div class="kw-list"><span>98.6% accuracy</span><span>39,997 images</span><span>MobileNetV2</span><span>TensorFlow Lite export</span></div>
+          <div class="lang-dots"><span style="background:var(--accent)"></span><span style="background:var(--accent-2)"></span><span style="background:var(--accent)"></span><span style="background:var(--border)"></span></div>
+          <div class="tech-line">TensorFlow · Keras · MobileNetV2 · Transfer Learning</div>
+          <a class="repo-link" href="https://github.com/yogi-112/Masters-Technical-assignment" target="_blank" rel="noopener">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            View Repository
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="project-card reveal">
+          <div class="project-top">
+            <div><span class="project-type">Independent Projects · 2024–25</span><h3 class="mt-1">Additional AI &amp; ML Work</h3></div>
+            <div class="metric-box"><div class="n">3</div><div class="l">Projects</div></div>
+          </div>
+          <p style="color:var(--muted); font-size:.92rem;">Compared CNN optimization strategies (Adam vs. Nadam) for skin-lesion recognition using class-balancing (SMOTE) and ROC-AUC evaluation. Integrated Google Cloud Vertex AI — Imagen for text-to-image generation, Gemini for multimodal understanding.</p>
+          <div class="kw-list"><span>Adam vs. Nadam comparison</span><span>SMOTE class-balancing</span><span>Vertex AI integration</span><span>Gemini multimodal</span></div>
+          <div class="lang-dots"><span style="background:var(--accent)"></span><span style="background:var(--border)"></span><span style="background:var(--accent)"></span><span style="background:var(--accent-2)"></span><span style="background:var(--border)"></span></div>
+          <div class="tech-line">TensorFlow · SMOTE · Google Cloud Vertex AI · Gemini · Imagen</div>
+          <a class="repo-link" href="https://github.com/yogi-112/COMPARATIVE-ANALYSIS-OF-CNN-OPTIMIZERS-FOR-SKIN-LESION-RECOGNITION" target="_blank" rel="noopener">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            View Repository
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="evaluate" class="section">
+    <div class="stage-head">
+      <p class="eyebrow mono">06 · EVALUATE — OUTCOMES &amp; NEXT DEPLOYMENT</p>
+      <span class="stage-status">status: Awaiting Input</span>
+    </div>
+    <div class="stage-rule"></div>
+    <h2>Get In Touch</h2>
+    <div class="row g-3 mt-2">
+      <div class="col-lg-6">
+        <div class="term-window reveal">
+          <div class="term-titlebar">
+            <span class="term-dot" style="background:#FF5F56;"></span><span class="term-dot" style="background:#FFBD2E;"></span><span class="term-dot" style="background:#27C93F;"></span>
+            <span class="fname">contact_terminal.sh</span>
+          </div>
+          <div class="term-body">
+            <p class="term-echo">$ echo "Let's build something together"</p>
+            <div class="term-row">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>
+              <div><div class="k">Email</div><a class="v" href="mailto:beeramyogeshkumarreddy@gmail.com">beeramyogeshkumarreddy@gmail.com</a></div>
+            </div>
+            <div class="term-row">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8 9.9a16 16 0 0 0 6 6l1.4-1.4a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.8 2.2z"/></svg>
+              <div><div class="k">Phone</div><a class="v" href="tel:+4917662954565">+49 176 62954565</a></div>
+            </div>
+            <div class="term-row">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4V8h4v1.5A5 5 0 0 1 16 8z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+              <div><div class="k">LinkedIn</div><a class="v" href="https://linkedin.com/in/yogesh-kumar-reddy-beeram" target="_blank" rel="noopener">yogesh-kumar-reddy-beeram</a></div>
+            </div>
+            <div class="term-row">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+              <div><div class="k">GitHub</div><a class="v" href="https://github.com/yogi-112" target="_blank" rel="noopener">yogi-112</a></div>
+            </div>
+            <div class="term-row">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <div><div class="k">Location</div><span class="v">Berlin, Germany</span></div>
+            </div>
+            <div class="term-footer">
+              <span class="k2">visa_status:</span> Student residence permit (20 hrs/week)<br>
+              <span class="k2">availability:</span> Immediate for Working Student / Internship<br>
+              <span class="k2">full_time_from:</span> January 2027
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="term-window reveal">
+          <div class="term-titlebar">
+            <span class="term-dot" style="background:#FF5F56;"></span><span class="term-dot" style="background:#FFBD2E;"></span><span class="term-dot" style="background:#27C93F;"></span>
+            <span class="fname">message_input.sh</span>
+          </div>
+          <div class="term-body">
+            <label class="form-label">CONST NAME = <b>// required</b></label>
+            <input class="form-input" type="text" id="cName" placeholder='"Your Name"'>
+            <label class="form-label">CONST EMAIL =</label>
+            <input class="form-input" type="email" id="cEmail" placeholder='"you@example.com"'>
+            <label class="form-label">CONST MESSAGE =</label>
+            <textarea class="form-input" id="cMsg" placeholder='"Your message here..."'></textarea>
+            <button class="send-btn" id="sendBtn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              Execute Send
+            </button>
+            <p id="formStatus" class="mono" style="margin-top:12px; font-size:.82rem; min-height:1.2em;"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<button class="to-top" id="toTop" aria-label="Back to top">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<footer>
+  <p class="mono">© 2026 Yogesh Kumar Reddy Beeram — Berlin, Germany</p>
+</footer>
+
+<script>
+(function(){
+  var reduced = false;
+  try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
+
+  /* ---- top status/scroll progress ---- */
+  var statusFill = document.getElementById('statusFill');
+  window.addEventListener('scroll', function(){
+    var h = document.documentElement;
+    var scrolled = (h.scrollTop) / ((h.scrollHeight - h.clientHeight) || 1);
+    if (statusFill) statusFill.style.width = Math.min(scrolled*100,100) + '%';
+  }, {passive:true});
+
+  /* ---- role cycle ---- */
+  var roles = ["Data Analyst", "ML Engineer", "Junior Data Scientist"];
+  var el = document.getElementById('role-text');
+  if (el && !reduced){
+    var ri = 0, ci = 0, deleting = false;
+    function tick(){
+      var word = roles[ri];
+      if (!deleting){
+        ci++;
+        if (ci > word.length){ deleting = true; setTimeout(tick, 1400); return; }
+      } else {
+        ci--;
+        if (ci < 0){ deleting = false; ri = (ri+1) % roles.length; ci = 0; setTimeout(tick, 300); return; }
+      }
+      el.textContent = word.slice(0, ci);
+      setTimeout(tick, deleting ? 40 : 70);
+    }
+    el.textContent = '';
+    setTimeout(tick, 600);
+  }
+
+  /* ---- scroll reveal ---- */
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, {threshold:.12});
+    reveals.forEach(function(r){ io.observe(r); });
+  } else {
+    reveals.forEach(function(r){ r.classList.add('visible'); });
+  }
+
+  /* ---- nav active-link highlight ---- */
+  var stageIds = ['ingest','validate','transform','annotate','store','evaluate'];
+  var navLinks = document.querySelectorAll('.stage-nav a[data-stage]');
+  var sections = stageIds.map(function(id){ return document.getElementById(id); }).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length){
+    var navIo = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (!e.isIntersecting) return;
+        navLinks.forEach(function(a){ a.classList.toggle('active', a.getAttribute('data-stage')===e.target.id); });
+      });
+    }, {threshold:.4, rootMargin:'-10% 0px -60% 0px'});
+    sections.forEach(function(s){ navIo.observe(s); });
+  }
+
+  /* ---- hero stat count-up ---- */
+  var stats = document.querySelectorAll('.hero-stat .num');
+  function animateStat(elm){
+    var target = parseFloat(elm.getAttribute('data-target'));
+    var decimals = parseInt(elm.getAttribute('data-decimals') || '0', 10);
+    var suffix = elm.getAttribute('data-suffix') || '';
+    if (reduced){ elm.textContent = target.toFixed(decimals) + suffix; return; }
+    var dur = 1000, start = null;
+    function step(ts){
+      if (!start) start = ts;
+      var p = Math.min((ts-start)/dur, 1);
+      var val = target * (1 - Math.pow(1-p, 3));
+      elm.textContent = val.toFixed(decimals) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if ('IntersectionObserver' in window){
+    var statIo = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ animateStat(e.target); statIo.unobserve(e.target); } });
+    }, {threshold:.6});
+    stats.forEach(function(s){ statIo.observe(s); });
+  } else {
+    stats.forEach(animateStat);
+  }
+
+  /* ---- fireflies ---- */
+  var hero = document.getElementById('hero');
+  if (hero && !reduced){
+    for (var i=0;i<18;i++){
+      var f = document.createElement('span');
+      f.className = 'firefly';
+      f.style.left = (Math.random()*100) + '%';
+      f.style.top = (30 + Math.random()*60) + '%';
+      f.style.animationDuration = (5 + Math.random()*5) + 's';
+      f.style.animationDelay = (Math.random()*6) + 's';
+      hero.appendChild(f);
+    }
+  }
+
+  /* ---- back to top ---- */
+  var toTop = document.getElementById('toTop');
+  if (toTop){
+    window.addEventListener('scroll', function(){
+      toTop.classList.toggle('visible', window.scrollY > window.innerHeight * .8);
+    }, {passive:true});
+    toTop.addEventListener('click', function(){
+      window.scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'});
+    });
+  }
+
+  /* ---- contact form -> Web3Forms (real notification email) ---- */
+  var WEB3FORMS_ACCESS_KEY = "fb7a60bd-9219-44cf-82b4-e79177fb5146";
+
+  var sendBtn = document.getElementById('sendBtn');
+  var formStatus = document.getElementById('formStatus');
+  if (sendBtn){
+    sendBtn.addEventListener('click', function(){
+      var nameEl = document.getElementById('cName');
+      var emailEl = document.getElementById('cEmail');
+      var msgEl = document.getElementById('cMsg');
+      var name = (nameEl && nameEl.value || '').trim();
+      var email = (emailEl && emailEl.value || '').trim();
+      var msg = (msgEl && msgEl.value || '').trim();
+
+      if (!name || !msg){
+        if (formStatus){ formStatus.textContent = 'Please fill in your name and a message.'; formStatus.style.color = '#F87171'; }
+        return;
+      }
+
+      if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === "PASTE_YOUR_ACCESS_KEY_HERE"){
+        // fallback: no key configured yet, use mailto so the form still works
+        var subject = encodeURIComponent('Portfolio contact from ' + name);
+        var bodyText = msg + (email ? ('\n\nReply to: ' + email) : '');
+        window.location.href = 'mailto:beeramyogeshkumarreddy@gmail.com?subject=' + subject + '&body=' + encodeURIComponent(bodyText);
+        return;
+      }
+
+      sendBtn.disabled = true;
+      var originalLabel = sendBtn.innerHTML;
+      sendBtn.innerHTML = 'Sending...';
+      if (formStatus){ formStatus.textContent = ''; }
+
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          name: name,
+          email: email,
+          message: msg,
+          subject: 'New portfolio contact from ' + name
+        })
+      })
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        sendBtn.disabled = false;
+        sendBtn.innerHTML = originalLabel;
+        if (data && data.success){
+          if (formStatus){ formStatus.textContent = 'Message sent — thank you!'; formStatus.style.color = 'var(--accent-2)'; }
+          if (nameEl) nameEl.value = '';
+          if (emailEl) emailEl.value = '';
+          if (msgEl) msgEl.value = '';
+        } else {
+          if (formStatus){ formStatus.textContent = 'Something went wrong. Please try emailing directly.'; formStatus.style.color = '#F87171'; }
+        }
+      })
+      .catch(function(){
+        sendBtn.disabled = false;
+        sendBtn.innerHTML = originalLabel;
+        if (formStatus){ formStatus.textContent = 'Network error. Please try emailing directly.'; formStatus.style.color = '#F87171'; }
+      });
+    });
+  }
+
+  /* ---- hero particle network ---- */
+  var canvas = document.getElementById('net');
+  if (canvas && !reduced){
+    var ctx = canvas.getContext('2d');
+    var w, h, particles = [];
+    function resize(){
+      w = canvas.offsetWidth; h = canvas.offsetHeight;
+      canvas.width = w * devicePixelRatio; canvas.height = h * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    }
+    function init(){
+      resize();
+      var count = Math.max(24, Math.min(60, Math.floor(w/28)));
+      particles = [];
+      for (var i=0;i<count;i++){
+        particles.push({ x: Math.random()*w, y: Math.random()*h, vx:(Math.random()-.5)*.25, vy:(Math.random()-.5)*.25 });
+      }
+    }
+    function frame(){
+      ctx.clearRect(0,0,w,h);
+      for (var i=0;i<particles.length;i++){
+        var p = particles[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x<0||p.x>w) p.vx*=-1;
+        if (p.y<0||p.y>h) p.vy*=-1;
+      }
+      for (var i=0;i<particles.length;i++){
+        for (var j=i+1;j<particles.length;j++){
+          var a=particles[i], b=particles[j];
+          var dx=a.x-b.x, dy=a.y-b.y, dist=Math.sqrt(dx*dx+dy*dy);
+          if (dist<130){
+            ctx.strokeStyle = 'rgba(34,211,238,'+(0.14*(1-dist/130))+')';
+            ctx.lineWidth=1;
+            ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+          }
+        }
+        ctx.fillStyle='rgba(34,211,238,.6)';
+        ctx.beginPath(); ctx.arc(particles[i].x, particles[i].y, 1.6, 0, Math.PI*2); ctx.fill();
+      }
+      requestAnimationFrame(frame);
+    }
+    init();
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(frame);
+  }
+})();
+</script>
+
+</body>
+</html>
